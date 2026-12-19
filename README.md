@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Help-desk RAG Chatbot
 
 A retrieval-augmented chatbot that answers questions strictly from your own documents (PDFs, Markdown, text).
@@ -50,3 +51,7 @@ PDFs with no text layer are OCR'd automatically. This needs the system packages 
 - Metadata filters in the UI (e.g. by `area`)
 - Docker Compose for app + Qdrant
 - Evaluation set for retrieval quality
+=======
+# Zomato-helpdesk-rag
+AI helpdesk assistant for Zomato using Retrieval-Augmented Generation (RAG) with LLM and vector searc
+>>>>>>> c24d9904045e782a33b03c1e53f052f9bb816ce4
