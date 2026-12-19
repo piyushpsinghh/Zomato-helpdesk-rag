@@ -1,57 +1,256 @@
-<<<<<<< HEAD
-# Help-desk RAG Chatbot
+<div align="center">
 
-A retrieval-augmented chatbot that answers questions strictly from your own documents (PDFs, Markdown, text).
-Built from my learning notebook (`notebooks/main.ipynb`) and turned into a working web app.
+# 🍽️ Zomato Helpdesk RAG
 
-**Stack:** LangChain · Qdrant · OpenRouter (embeddings + LLM) · FastAPI · vanilla JS chat UI with streaming and source citations.
+**Ask questions. Get answers grounded in your documents, with sources.**
 
-## How it works
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)
+![Qdrant](https://img.shields.io/badge/Qdrant-DC244C?style=for-the-badge&logo=qdrant&logoColor=white)
+![OpenRouter](https://img.shields.io/badge/OpenRouter-6467F2?style=for-the-badge)
+![Docker](https://img.shields.io/badge/Docker-optional-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
+<!-- Add a screenshot or GIF: save as docs/demo.png and uncomment -->
+<!-- <img src="docs/demo.png" alt="Chat UI demo" width="800"> -->
+
+</div>
+
+> Unofficial portfolio project. Not affiliated with or endorsed by Zomato.
+
+---
+
+## 📑 Contents
+
+[Overview](#-overview) · [Architecture](#-architecture) · [Quick Start](#-quick-start) · [Usage](#-usage) · [API](#-api) · [Config](#-configuration) · [Structure](#-project-structure) · [Troubleshooting](#-troubleshooting) · [Roadmap](#-roadmap)
+
+---
+
+## 🎯 Overview
+
+A retrieval-augmented helpdesk chatbot. It answers **only from your own documents**, streams the reply, and shows the sources it used.
+
+| 🧠 Grounded | 📚 Cited | ⚡ Streaming | 🔁 Re-runnable |
+|:---:|:---:|:---:|:---:|
+| Answers come from retrieved context, not model memory | Every reply lists its source passages | Tokens appear as they are generated | Stable chunk IDs, no duplicates on re-index |
+
+| 📄 Formats | 🔍 OCR | 🗄️ Vector store | 🖥️ Frontend |
+|:---:|:---:|:---:|:---:|
+| PDF · DOCX · CSV · JSON · HTML · MD · TXT · PY | Auto for scanned PDFs | Local Qdrant or Docker server | Vanilla JS, no framework |
+
+---
+
+## 🏗️ Architecture
+
+### Chat flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Chat UI
+    participant API as FastAPI
+    participant VS as Qdrant
+    participant LLM as LLM (OpenRouter)
+
+    User->>UI: Ask a question
+    UI->>API: POST /api/chat
+    API->>VS: Embed query, search top-4
+    VS-->>API: Relevant chunks
+    API->>LLM: Prompt + retrieved context
+    LLM-->>API: Token stream
+    API-->>UI: Streamed answer + sources
+    UI-->>User: Answer with citations
 ```
-knowledge/ ──ingest.py──▶ chunk ─▶ embed ─▶ Qdrant
-                                              │
-browser ──▶ POST /api/chat ─▶ retrieve top-4 ─┘─▶ prompt ─▶ LLM ─▶ streamed answer + sources
+
+### Ingestion pipeline
+
+```mermaid
+flowchart LR
+    A[📁 knowledge/] --> B[Loader<br/>per file type]
+    B --> C{Scanned PDF?}
+    C -->|yes| D[OCR]
+    C -->|no| E[Chunk<br/>per file type]
+    D --> E
+    E --> F[Embed]
+    F --> G[(Qdrant<br/>stable IDs)]
 ```
 
-## Quick start
+### System overview
+
+```mermaid
+flowchart TB
+    subgraph Client
+        UI[Chat UI<br/>static/index.html]
+    end
+    subgraph Backend
+        API[app/main.py<br/>FastAPI]
+        RAG[app/rag.py<br/>Retrieval + Prompt]
+        LOAD[app/loaders.py]
+        ING[ingest.py]
+    end
+    subgraph Storage
+        Q[(Qdrant)]
+        KB[knowledge/]
+    end
+    subgraph External
+        OR[OpenRouter<br/>Embeddings + LLM]
+    end
+
+    UI <--> API
+    API --> RAG
+    RAG <--> Q
+    RAG <--> OR
+    KB --> ING
+    ING --> LOAD
+    ING --> OR
+    ING --> Q
+```
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Tools |
+|---|---|
+| Orchestration | LangChain |
+| Vector DB | Qdrant |
+| Models | OpenRouter (embeddings + LLM) |
+| Backend | FastAPI · Uvicorn |
+| Frontend | HTML · CSS · JavaScript |
+| OCR | Tesseract · Poppler |
+
+---
+
+## 🚀 Quick Start
+
+**Requirements:** Python 3.10+ · [OpenRouter API key](https://openrouter.ai)
 
 ```bash
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env                                   # add your OPENROUTER_API_KEY
+git clone https://github.com/piyushpsinghh/Zomato-helpdesk-rag.git
+cd Zomato-helpdesk-rag
 
-python ingest.py                                       # index everything in ./knowledge
-uvicorn app.main:app --reload                          # open http://127.0.0.1:8000
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+cp .env.example .env                 # add your OPENROUTER_API_KEY
+
+python ingest.py                     # index ./knowledge
+uvicorn app.main:app --reload        # open http://127.0.0.1:8000
 ```
 
-Add your own files under `knowledge/` (supported: `.pdf`, `.docx`, `.csv`, `.json`, `.html`, `.md`, `.txt`, `.py`) and re-run `python ingest.py`
-(stable chunk IDs mean re-runs don't create duplicates).
+---
 
-> With the default local vector store (`./qdrant_data`), stop the server before running `ingest.py`.
-> To avoid that, run Qdrant in Docker and set `QDRANT_URL=http://localhost:6333` in `.env`.
+## 💡 Usage
 
-### Scanned PDFs
-PDFs with no text layer are OCR'd automatically. This needs the system packages `tesseract-ocr` and `poppler-utils`
-(Windows: install Tesseract and Poppler and add them to PATH). If OCR isn't available the file is skipped with a warning.
+```mermaid
+flowchart LR
+    A[Add files to<br/>knowledge/] --> B[python ingest.py] --> C[Ask in the<br/>chat UI]
+```
 
-## Project layout
+**Supported files:** `.pdf` `.docx` `.csv` `.json` `.html` `.md` `.txt` `.py`
 
-| Path | Purpose |
+<details>
+<summary><b>Run Qdrant as a server (avoids the one-process lock)</b></summary>
+
+The default local store (`./qdrant_data`) allows one process at a time, so stop the app before running `ingest.py`. To avoid this:
+
+```bash
+docker run -p 6333:6333 qdrant/qdrant
+```
+
+```env
+QDRANT_URL=http://localhost:6333
+```
+</details>
+
+<details>
+<summary><b>Enable OCR for scanned PDFs</b></summary>
+
+| OS | Command |
 |---|---|
-| `app/rag.py` | Embeddings, vector store, prompt, LLM |
-| `app/main.py` | FastAPI app, streaming `/api/chat` endpoint |
-| `app/loaders.py` | One loader per file type |
-| `ingest.py` | Chunk (per file type) → embed → upsert |
-| `static/index.html` | Chat UI |
-| `notebooks/main.ipynb` | Original exploration notebook |
+| Ubuntu / Debian | `sudo apt install tesseract-ocr poppler-utils` |
+| macOS | `brew install tesseract poppler` |
+| Windows | Install Tesseract + Poppler, add both to `PATH` |
 
-## Roadmap ideas
-- Conversation memory (rewrite follow-up questions before retrieval)
-- Metadata filters in the UI (e.g. by `area`)
-- Docker Compose for app + Qdrant
-- Evaluation set for retrieval quality
-=======
-# Zomato-helpdesk-rag
-AI helpdesk assistant for Zomato using Retrieval-Augmented Generation (RAG) with LLM and vector searc
->>>>>>> c24d9904045e782a33b03c1e53f052f9bb816ce4
+Without OCR tools, scanned PDFs are skipped with a warning.
+</details>
+
+---
+
+## 🔌 API
+
+**`POST /api/chat`**: streams a grounded answer (top-4 chunks retrieved).
+
+```bash
+curl -N -X POST http://127.0.0.1:8000/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "How do I request a refund for a missing item?"}'
+```
+
+Interactive docs: **http://127.0.0.1:8000/docs**
+
+---
+
+## ⚙️ Configuration
+
+| Variable | Required | Purpose |
+|---|:---:|---|
+| `OPENROUTER_API_KEY` | ✅ | Embeddings and LLM access |
+| `QDRANT_URL` | ➖ | Use a Qdrant server instead of local storage |
+
+> 🔒 Never commit `.env`.
+
+---
+
+## 📂 Project Structure
+
+```
+Zomato-helpdesk-rag/
+├── app/
+│   ├── main.py            FastAPI app, streaming /api/chat
+│   ├── rag.py             Embeddings, vector store, prompt, LLM
+│   └── loaders.py         One loader per file type
+├── knowledge/             Source documents
+├── notebooks/main.ipynb   Original exploration notebook
+├── static/index.html      Chat UI
+├── ingest.py              Chunk → embed → upsert
+├── requirements.txt
+└── .env.example
+```
+
+---
+
+## 🛠️ Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Qdrant "already accessed by another instance" | Stop the server before `ingest.py`, or use Docker Qdrant |
+| `401` from OpenRouter | Check `OPENROUTER_API_KEY` in `.env` |
+| "Information not available" answers | Add the document to `knowledge/` and re-run `ingest.py` |
+| Scanned PDF skipped | Install Tesseract and Poppler, add to `PATH` |
+| `ModuleNotFoundError` | Activate the venv, run `pip install -r requirements.txt` |
+
+---
+
+## 🗺️ Roadmap
+
+| Status | Feature |
+|:---:|---|
+| ✅ | Streaming chat with source citations |
+| ✅ | Multi-format ingestion with OCR fallback |
+| ✅ | Idempotent indexing |
+| 🔲 | Conversation memory with follow-up rewriting |
+| 🔲 | Metadata filters in the UI |
+| 🔲 | Docker Compose (app + Qdrant) |
+| 🔲 | Retrieval evaluation set |
+| 🔲 | Hybrid search with re-ranking |
+
+---
+
+<div align="center">
+
+**Piyush Singh** · Data Analyst · Gurugram, India
+[![GitHub](https://img.shields.io/badge/GitHub-piyushpsinghh-181717?logo=github)](https://github.com/piyushpsinghh)
+
+</div>
