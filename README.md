@@ -250,7 +250,7 @@ Zomato-helpdesk-rag/
 
 <div align="center">
 
-**Piyush Singh** · Data Analyst · Gurugram, India
+**Piyush Pratap Singh** · Data Analyst · Gurugram, India
 [![GitHub](https://img.shields.io/badge/GitHub-piyushpsinghh-181717?logo=github)](https://github.com/piyushpsinghh)
 
 </div>
