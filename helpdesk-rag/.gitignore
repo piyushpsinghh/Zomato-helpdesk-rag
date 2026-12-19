@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+qdrant_data/
+.ipynb_checkpoints/
+# Private/company documents: keep the folder structure, not the files.
+# Remove these lines only if every file is safe to make public.
+knowledge/**/*
+!knowledge/**/.gitkeep
+!knowledge/samples/**
