@@ -27,7 +27,7 @@
 
 ## 🎯 Overview
 
-A retrieval-augmented helpdesk chatbot for three kinds of users: **customers, employees and restaurant owners**. It answers **only from your own documents**, streams the reply, and shows the sources it used. If nothing relevant is found, it says the information isn't available instead of inventing an answer.
+A retrieval-augmented helpdesk chatbot. It answers **only from your own documents**, streams the reply, and shows the sources it used. If nothing relevant is found, it says the information isn't available instead of inventing an answer.
 
 | 🧠 Grounded | 📚 Cited | ⚡ Streaming | 🔁 Re-runnable |
 |:---:|:---:|:---:|:---:|
@@ -36,6 +36,20 @@ A retrieval-augmented helpdesk chatbot for three kinds of users: **customers, em
 | 📄 Formats | 🔍 OCR | 🗄️ Vector store | 🖥️ Frontend |
 |:---:|:---:|:---:|:---:|
 | PDF · DOCX · CSV · JSON · HTML · MD · TXT · PY | Auto for scanned PDFs | Local Qdrant or Docker server | Vanilla JS, light and dark themes |
+
+---
+
+## 👥 Who It's For
+
+The helpdesk is built for three types of end users, all served from the same chat interface:
+
+| User | Example questions |
+|---|---|
+| 🍕 **Customers** | Where is my order? How do I request a refund for a missing item? What does Zomato Gold include? |
+| 🧑‍💼 **Employees** | What is the internal policy for escalating a complaint? Where do I find the support guidelines? |
+| 🏪 **Restaurant owners** | How do payouts work? How do I handle a disputed order? |
+
+Each answer is drawn only from the documents in `knowledge/`, so the quality of the helpdesk depends on what you index for each audience.
 
 ---
 
