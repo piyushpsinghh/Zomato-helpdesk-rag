@@ -11,7 +11,7 @@ from qdrant_client import QdrantClient, models
 load_dotenv()
 
 COLLECTION = os.getenv("COLLECTION_NAME", "helpdesk_kb")
-COMPANY = os.getenv("COMPANY_NAME", "Acme")
+COMPANY = os.getenv("COMPANY_NAME", "Zomato")
 
 embeddings = OpenAIEmbeddings(
     model=os.getenv("EMBEDDING_MODEL", "openai/text-embedding-3-small"),

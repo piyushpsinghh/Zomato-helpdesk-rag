@@ -11,24 +11,23 @@
 ![OpenRouter](https://img.shields.io/badge/OpenRouter-6467F2?style=for-the-badge)
 ![Docker](https://img.shields.io/badge/Docker-optional-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-<!-- Add a screenshot or GIF: save as docs/demo.png and uncomment -->
-<!-- <img src="docs/demo.png" alt="Chat UI demo" width="800"> -->
+<img src="docs/screenshots/01.png" alt="Zomato Helpdesk RAG chat UI" width="850">
 
 </div>
 
-> Unofficial portfolio project. Not affiliated with or endorsed by Zomato.
+> **Unofficial portfolio project for learning purposes.** Not affiliated with, endorsed by, or connected to Zomato or any other organization. The assistant can make mistakes and cannot access live orders.
 
 ---
 
 ## 📑 Contents
 
-[Overview](#-overview) · [Architecture](#-architecture) · [Quick Start](#-quick-start) · [Usage](#-usage) · [API](#-api) · [Config](#-configuration) · [Structure](#-project-structure) · [Troubleshooting](#-troubleshooting) · [Roadmap](#-roadmap)
+[Overview](#-overview) · [Screenshots](#-screenshots) · [Architecture](#-architecture) · [Quick Start](#-quick-start) · [Usage](#-usage) · [API](#-api) · [Config](#-configuration) · [Structure](#-project-structure) · [Troubleshooting](#-troubleshooting) · [Roadmap](#-roadmap)
 
 ---
 
 ## 🎯 Overview
 
-A retrieval-augmented helpdesk chatbot. It answers **only from your own documents**, streams the reply, and shows the sources it used.
+A retrieval-augmented helpdesk chatbot for three kinds of users: **customers, employees and restaurant owners**. It answers **only from your own documents**, streams the reply, and shows the sources it used. If nothing relevant is found, it says the information isn't available instead of inventing an answer.
 
 | 🧠 Grounded | 📚 Cited | ⚡ Streaming | 🔁 Re-runnable |
 |:---:|:---:|:---:|:---:|
@@ -36,7 +35,25 @@ A retrieval-augmented helpdesk chatbot. It answers **only from your own document
 
 | 📄 Formats | 🔍 OCR | 🗄️ Vector store | 🖥️ Frontend |
 |:---:|:---:|:---:|:---:|
-| PDF · DOCX · CSV · JSON · HTML · MD · TXT · PY | Auto for scanned PDFs | Local Qdrant or Docker server | Vanilla JS, no framework |
+| PDF · DOCX · CSV · JSON · HTML · MD · TXT · PY | Auto for scanned PDFs | Local Qdrant or Docker server | Vanilla JS, light and dark themes |
+
+---
+
+## 📸 Screenshots
+
+| Landing screen | Chat with cited sources |
+|:---:|:---:|
+| <img src="docs/screenshots/01.png" alt="Landing screen" width="420"> | <img src="docs/screenshots/02.png" alt="Answer with sources" width="420"> |
+
+| Dark mode | Quick-action topics |
+|:---:|:---:|
+| <img src="docs/screenshots/03.png" alt="Dark mode" width="420"> | <img src="docs/screenshots/04.png" alt="Quick-action topics" width="420"> |
+
+<div align="center">
+<img src="docs/screenshots/05.png" alt="Additional view" width="600">
+</div>
+
+**What you see in the UI:** quick-action chips (track my order, request a refund, payment issues, Zomato Gold, membership help), a streaming answer, the source document under every reply, and a built-in notice that the assistant can make mistakes.
 
 ---
 
@@ -211,6 +228,7 @@ Zomato-helpdesk-rag/
 │   ├── main.py            FastAPI app, streaming /api/chat
 │   ├── rag.py             Embeddings, vector store, prompt, LLM
 │   └── loaders.py         One loader per file type
+├── docs/screenshots/      UI screenshots used in this README
 ├── knowledge/             Source documents
 ├── notebooks/main.ipynb   Original exploration notebook
 ├── static/index.html      Chat UI
@@ -240,6 +258,7 @@ Zomato-helpdesk-rag/
 | ✅ | Streaming chat with source citations |
 | ✅ | Multi-format ingestion with OCR fallback |
 | ✅ | Idempotent indexing |
+| ✅ | Light and dark themes |
 | 🔲 | Conversation memory with follow-up rewriting |
 | 🔲 | Metadata filters in the UI |
 | 🔲 | Docker Compose (app + Qdrant) |
