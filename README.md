@@ -11,8 +11,6 @@
 ![OpenRouter](https://img.shields.io/badge/OpenRouter-6467F2?style=for-the-badge)
 ![Docker](https://img.shields.io/badge/Docker-optional-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-<img src="docs/screenshots/01.png" alt="Zomato Helpdesk RAG chat UI" width="850">
-
 </div>
 
 > **Unofficial portfolio project for learning purposes.** Not affiliated with, endorsed by, or connected to Zomato or any other organization. The assistant can make mistakes and cannot access live orders.
@@ -57,14 +55,14 @@ Each answer is drawn only from the documents in `knowledge/`, so the quality of 
 
 | Landing screen | Chat with cited sources |
 |:---:|:---:|
-| <img src="docs/screenshots/01.png" alt="Landing screen" width="420"> | <img src="docs/screenshots/02.png" alt="Answer with sources" width="420"> |
+| <img src="img src/01.png" alt="Landing screen" width="420"> | <img src="img src/02.png" alt="Answer with sources" width="420"> |
 
 | Dark mode | Quick-action topics |
 |:---:|:---:|
-| <img src="docs/screenshots/03.png" alt="Dark mode" width="420"> | <img src="docs/screenshots/04.png" alt="Quick-action topics" width="420"> |
+| <img src="img src/03.png" alt="Dark mode" width="420"> | <img src="img src/04.png" alt="Quick-action topics" width="420"> |
 
 <div align="center">
-<img src="docs/screenshots/05.png" alt="Additional view" width="600">
+<img src="img src/05.png" alt="Additional view" width="600">
 </div>
 
 **What you see in the UI:** quick-action chips (track my order, request a refund, payment issues, Zomato Gold, membership help), a streaming answer, the source document under every reply, and a built-in notice that the assistant can make mistakes.
